@@ -1,0 +1,246 @@
+// words that are guessed
+let phrases = ["abstract", "hardware", "flying", "lunch", "phone", "coffee", "money", "game"];
+//hints to help you
+let hints = ["Starts with an 'A'", "Tech related", "What birds do", "When you eat at a time", "Something teenagers use a lot", "A liquid that keeps you awake", "Buying", "Playing something"];
+let curPhrase;
+let guess, wrongGuesses;
+
+//screens area and details
+function setup() {
+    // canvas as big as screen
+    createCanvas(windowWidth, windowHeight);
+
+    // Set the RGB background colour
+    background(250, 250, 230);
+
+    // making frame rate
+    frameRate(25);
+
+    // initiate game
+    selectRandomPhrase();
+
+    createCanvas(CanvasX, CanvasY);
+    background(250);
+
+    attackerX = random(CanvasX);
+    attackerY = random(CanvasY);
+
+    lifepoint = heart;
+}
+
+//Engine of system
+function selectRandomPhrase() {
+    let index = Math.floor(random(0, phrases.length));
+    print("index is ", index);
+    curPhrase = phrases[index];
+    guess = [];
+    wrongGuesses = [];
+    for (let i = 0; i < curPhrase.length; i++) {
+        guess.push(curPhrase[i] == " " ? " " : "_");
+        print(i, guess[i]);
+    }
+}
+
+function draw() {
+    clear();
+    fill(0, 0, 0); // black
+    textSize(50);
+    //text(curPhrase, 100, 60);
+    text(guess.join(" "), 750, 400);
+    fill(255, 0, 0); // red
+    text(wrongGuesses.join(" "), 750, 300);
+
+    lifex += lifeyd;
+    lifey += lifexd;
+    control();
+    border();
+    life();
+    attacker();
+
+}
+
+function keyPressed() {
+    // print("key pressed is", key);
+    if (key >= 'a' && key <= 'z') {
+        print("You guessed", key);
+
+        // Find all instances of key in curPhrase
+        let result = [];
+        for (var i = 0; i < curPhrase.length; i++) {
+            if (curPhrase[i] === key) {
+                result.push(i);
+                guess[i] = key;
+            }
+        }
+
+        // Check results for matches
+        if (result.length > 0) {
+            // we found a match
+            print("Found matches at indices", result);
+        } else if (wrongGuesses.includes(key)) {
+            print("You already guessed that!");
+        } else {
+            wrongGuesses.push(key);
+            print("NO MATCH!");
+            if (wrongGuesses.length > 1) {
+
+            }
+        }
+    }
+}
+//_____________________________________________________________
+
+shape = 15
+heart = 1
+lifexd = 0;
+lifeyd = 0;
+lifex = 600;
+lifey = 300;
+const CanvasX = 1200;
+const CanvasY = 700;
+const hitBoxSize = 10 //min value (speed/2) -1
+let attackerX = 0;
+let attackery = 0;
+
+
+
+function getAbsDifference(a, b) {
+    return Math.abs(a - b);
+}
+
+function isXInHitBox() {
+
+    if (getAbsDifference(lifex, attackerX) < hitBoxSize) {
+        return true;
+
+    }
+
+    return false;
+}
+
+
+function isYInHitBox() {
+    if (getAbsDifference(lifey, attackerY) < hitBoxSize) {
+        return true;
+    }
+
+    return false;
+}
+
+function moveAttackerCloserToCenter() {
+
+    const distancePerFrame = 15;
+    let xIsHit = isXInHitBox();
+    let yIsHit = isYInHitBox();
+
+
+    if (xIsHit && yIsHit) {
+        lifeGetsHit();
+    } else {
+
+        //Calc X
+        if (!xIsHit) {
+
+            if ((lifex - attackerX) > 0) {
+                attackerX = attackerX + distancePerFrame;
+
+            } else {
+                attackerX = attackerX - distancePerFrame;
+            }
+        }
+
+        //Calc Y
+        if (!yIsHit) {
+            if (lifey > attackerY) {
+                attackerY = attackerY + distancePerFrame;
+            } else {
+                attackerY = attackerY - distancePerFrame;
+            }
+        }
+
+    }
+}
+
+function lifeGetsHit() {
+    console.log(lifepoint - 1);
+    attackerX = random(CanvasX);
+    attackerY = random(CanvasY);
+    lifepoint = lifepoint - 1
+    if (lifepoint == 0)
+        dead()
+}
+
+
+
+
+//controls
+function control() {
+    if (keyIsPressed)
+        //up
+        if (keyCode === UP_ARROW) {
+            lifexd = -25
+            lifeyd = 0
+        }
+    //down
+    if (keyCode === DOWN_ARROW) {
+        lifexd = 25;
+        lifeyd = 0;
+    }
+    //left
+    if (keyCode === LEFT_ARROW) {
+        lifeyd = -25;
+        lifexd = 0;
+    }
+    //down
+    if (keyCode === RIGHT_ARROW) {
+        lifeyd = 25;
+        lifexd = 0;
+    }
+    //stop
+    if (key === " ") {
+        lifeyd = 0;
+        lifexd = 0;
+    }
+}
+
+function border() {
+    //right border
+    if (lifex > 1180) {
+        lifex = 1178;
+    }
+    //left border
+    if (lifex < 0) {
+        lifex = 2;
+    }
+    //top border
+    if (lifey < 0) {
+        lifey = 2;
+    }
+    //bottom border
+    if (lifey > 680) {
+        lifey = 678;
+    }
+}
+//square
+function life() {
+    square(lifex, lifey, shape);
+}
+
+//circles
+function attacker() {
+    circle(attackerX, attackerY, 25)
+    moveAttackerCloserToCenter();
+
+}
+
+function dead() {
+    background(1000, 0, 0)
+    let myName = "💀💀💀💀💀💀";
+    let n = 10000;
+    let columns = 10;
+    textSize(26)
+    for (let i = 0; i < n; i++) {
+        text(myName, 50 + (i % columns) * 200, 60 + Math.floor(i / columns) * 30);
+    }
+    frameRate(0);
+}
