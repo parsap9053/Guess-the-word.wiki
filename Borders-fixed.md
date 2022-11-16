@@ -90,7 +90,7 @@ function keyPressed() {
 }
 //_____________________________________________________________
 
-shape = 15
+shape = 25
 heart = 1
 lifexd = 0;
 lifeyd = 0;
@@ -98,7 +98,7 @@ lifex = 600;
 lifey = 300;
 const CanvasX = 1200;
 const CanvasY = 700;
-const hitBoxSize = 10 //min value (speed/2) -1
+const hitBoxSize = 30 //min value (speed/2) -1
 let attackerX = 0;
 let attackery = 0;
 
